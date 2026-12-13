@@ -18,6 +18,27 @@ export const GrantType = {
 
 export type GrantType = (typeof GrantType)[keyof typeof GrantType];
 
+export const RoleKind = {
+    /**
+     * Applies across the realm.
+     */
+    Realm: "realm",
+    /**
+     * Offered in every tenant of a realm with tenancy.
+     */
+    TenantPreset: "tenant_preset",
+    /**
+     * Offered in every tenant and given to the user who creates it.
+     */
+    TenantOwner: "tenant_owner",
+    /**
+     * Belongs to one tenant, named by tenant.
+     */
+    Tenant: "tenant",
+} as const;
+
+export type RoleKind = (typeof RoleKind)[keyof typeof RoleKind];
+
 export const SocialProviderDriver = {
     Google: "google",
     GitHub: "github",

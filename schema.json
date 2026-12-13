@@ -2,7 +2,7 @@
   "name": "lock",
   "displayName": "Lock",
   "version": "0.3.0",
-  "description": "Manage Lock realms, realm policies and themes, OAuth clients, protected APIs with scopes, and social login providers.",
+  "description": "Manage Lock realms, realm policies and themes, OAuth clients, protected APIs with scopes, social login providers, roles, and tenants with their members.",
   "license": "MIT",
   "repository": "https://github.com/use-lock/pulumi",
   "pluginDownloadURL": "https://github.com/use-lock/pulumi/releases/download/v$%7BVERSION%7D",
@@ -72,7 +72,7 @@
       },
       "clientSecret": {
         "type": "string",
-        "description": "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources and social-providers. Each resource type obtains its own scoped token lazily.",
+        "description": "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles and tenants. Each resource type obtains its own scoped token lazily.",
         "default": "",
         "defaultInfo": {
           "environment": [
@@ -256,6 +256,14 @@
           "type": "integer",
           "description": "Seconds a session token stays valid before it is refreshed."
         },
+        "tenancy": {
+          "type": "boolean",
+          "description": "Whether users are grouped into tenants, each holding its own roles. Required for Tenant, TenantMember and the tenant role kinds. The master realm never has tenancy."
+        },
+        "tenantOnRegistration": {
+          "type": "boolean",
+          "description": "Whether a self-registered user gets a personal tenant they own. Only applies with tenancy."
+        },
         "tokenExchange": {
           "type": "boolean",
           "description": "Whether the RFC 8693 token exchange grant is served."
@@ -326,6 +334,31 @@
         "file",
         "weight",
         "style"
+      ]
+    },
+    "lock:index:RoleKind": {
+      "type": "string",
+      "enum": [
+        {
+          "name": "Realm",
+          "description": "Applies across the realm.",
+          "value": "realm"
+        },
+        {
+          "name": "TenantPreset",
+          "description": "Offered in every tenant of a realm with tenancy.",
+          "value": "tenant_preset"
+        },
+        {
+          "name": "TenantOwner",
+          "description": "Offered in every tenant and given to the user who creates it.",
+          "value": "tenant_owner"
+        },
+        {
+          "name": "Tenant",
+          "description": "Belongs to one tenant, named by tenant.",
+          "value": "tenant"
+        }
       ]
     },
     "lock:index:ScopeArgs": {
@@ -439,7 +472,7 @@
       },
       "clientSecret": {
         "type": "string",
-        "description": "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources and social-providers. Each resource type obtains its own scoped token lazily.",
+        "description": "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles and tenants. Each resource type obtains its own scoped token lazily.",
         "default": "",
         "defaultInfo": {
           "environment": [
@@ -512,7 +545,7 @@
       },
       "clientSecret": {
         "type": "string",
-        "description": "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources and social-providers. Each resource type obtains its own scoped token lazily.",
+        "description": "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles and tenants. Each resource type obtains its own scoped token lazily.",
         "default": "",
         "defaultInfo": {
           "environment": [
@@ -683,6 +716,10 @@
           "type": "string",
           "description": "Realm slug. Changing it replaces the protected resource.",
           "replaceOnChanges": true
+        },
+        "resourceId": {
+          "type": "string",
+          "description": "UUID of the protected resource, as used in Role resources."
         },
         "scopes": {
           "type": "object",
@@ -862,6 +899,108 @@
         "source"
       ]
     },
+    "lock:index:Role": {
+      "description": "A role that grants scopes of the realm's protected resources. In a realm with tenancy, roles can also apply inside tenants. Import using realm-slug/role-uuid.",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "What the role is for. Omit to clear it."
+        },
+        "kind": {
+          "$ref": "#/types/lock:index:RoleKind",
+          "description": "Where the role applies. The tenant kinds need a realm with tenancy. Changing it replaces the role.",
+          "default": "realm",
+          "replaceOnChanges": true
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the role, unique within the realm, or within its tenant for a tenant role."
+        },
+        "protected": {
+          "type": "boolean",
+          "description": "Whether Lock reconciles the role on deploy; such roles cannot be changed through the API."
+        },
+        "realm": {
+          "type": "string",
+          "description": "Realm slug. Changing it replaces the role.",
+          "replaceOnChanges": true
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "UUIDs of protected resources (a ProtectedResource's resourceId) the role grants every scope of, including scopes declared later. Authoritative: omitting it or using an empty list grants none."
+        },
+        "roleId": {
+          "type": "string",
+          "description": "UUID of the role, as used in TenantMember roles."
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Scope values of the realm's protected resources the role grants. Authoritative: omitting it or using an empty list grants none."
+        },
+        "tenant": {
+          "type": "string",
+          "description": "UUID of the tenant a `tenant` role belongs to, such as a Tenant's tenantId. Required for and only allowed with kind `tenant`. Changing it replaces the role.",
+          "replaceOnChanges": true
+        }
+      },
+      "required": [
+        "realm",
+        "name",
+        "kind",
+        "roleId",
+        "protected"
+      ],
+      "inputProperties": {
+        "description": {
+          "type": "string",
+          "description": "What the role is for. Omit to clear it."
+        },
+        "kind": {
+          "$ref": "#/types/lock:index:RoleKind",
+          "description": "Where the role applies. The tenant kinds need a realm with tenancy. Changing it replaces the role.",
+          "default": "realm",
+          "replaceOnChanges": true
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the role, unique within the realm, or within its tenant for a tenant role."
+        },
+        "realm": {
+          "type": "string",
+          "description": "Realm slug. Changing it replaces the role.",
+          "replaceOnChanges": true
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "UUIDs of protected resources (a ProtectedResource's resourceId) the role grants every scope of, including scopes declared later. Authoritative: omitting it or using an empty list grants none."
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Scope values of the realm's protected resources the role grants. Authoritative: omitting it or using an empty list grants none."
+        },
+        "tenant": {
+          "type": "string",
+          "description": "UUID of the tenant a `tenant` role belongs to, such as a Tenant's tenantId. Required for and only allowed with kind `tenant`. Changing it replaces the role.",
+          "replaceOnChanges": true
+        }
+      },
+      "requiredInputs": [
+        "realm",
+        "name"
+      ]
+    },
     "lock:index:SocialProvider": {
       "description": "A realm social login provider. Import using realm-slug/provider-UUID. The API never returns credentials; imports cannot recover them and refresh preserves credentials already in state.",
       "properties": {
@@ -933,6 +1072,138 @@
         "driver",
         "enabled",
         "config"
+      ]
+    },
+    "lock:index:Tenant": {
+      "description": "A tenant in a realm with tenancy. Deleting it removes its memberships and tenant roles. Import using realm-slug/tenant-uuid.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human readable name of the tenant."
+        },
+        "owner": {
+          "type": "string",
+          "description": "UUID of a realm user who becomes the first member and holds the realm's tenant_owner roles. Only used when the tenant is created; manage later members with TenantMember."
+        },
+        "personal": {
+          "type": "boolean",
+          "description": "Whether Lock created the tenant for a user at registration."
+        },
+        "realm": {
+          "type": "string",
+          "description": "Slug of a realm with tenancy enabled. Changing it replaces the tenant.",
+          "replaceOnChanges": true
+        },
+        "slug": {
+          "type": "string",
+          "description": "Lowercase slug, unique within the realm, that names the tenant in the `tenant:{slug}` scope. Tokens already issued keep the old scope until they are refreshed."
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "UUID of the tenant, as used by TenantMember and tenant roles."
+        }
+      },
+      "required": [
+        "realm",
+        "name",
+        "slug",
+        "tenantId",
+        "personal"
+      ],
+      "inputProperties": {
+        "name": {
+          "type": "string",
+          "description": "Human readable name of the tenant."
+        },
+        "owner": {
+          "type": "string",
+          "description": "UUID of a realm user who becomes the first member and holds the realm's tenant_owner roles. Only used when the tenant is created; manage later members with TenantMember."
+        },
+        "realm": {
+          "type": "string",
+          "description": "Slug of a realm with tenancy enabled. Changing it replaces the tenant.",
+          "replaceOnChanges": true
+        },
+        "slug": {
+          "type": "string",
+          "description": "Lowercase slug, unique within the realm, that names the tenant in the `tenant:{slug}` scope. Tokens already issued keep the old scope until they are refreshed."
+        }
+      },
+      "requiredInputs": [
+        "realm",
+        "name",
+        "slug"
+      ]
+    },
+    "lock:index:TenantMember": {
+      "description": "A realm user's membership in a tenant and the roles they hold there. Creating it adopts an existing membership, such as the one a Tenant's owner gets, and replaces its roles. Import using realm-slug/tenant-uuid/user-uuid.",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Email address of the user."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the user."
+        },
+        "realm": {
+          "type": "string",
+          "description": "Realm slug. Changing it replaces the membership.",
+          "replaceOnChanges": true
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "UUIDs of the roles the member holds in the tenant (a Role's roleId): the realm's tenant_preset and tenant_owner roles, or tenant roles of this tenant. Authoritative: omitting it or using an empty list leaves the member without roles."
+        },
+        "tenant": {
+          "type": "string",
+          "description": "UUID of the tenant, such as a Tenant's tenantId. Changing it replaces the membership.",
+          "replaceOnChanges": true
+        },
+        "user": {
+          "type": "string",
+          "description": "UUID of a user of the realm. Changing it replaces the membership.",
+          "replaceOnChanges": true
+        }
+      },
+      "required": [
+        "realm",
+        "tenant",
+        "user",
+        "email",
+        "name"
+      ],
+      "inputProperties": {
+        "realm": {
+          "type": "string",
+          "description": "Realm slug. Changing it replaces the membership.",
+          "replaceOnChanges": true
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "UUIDs of the roles the member holds in the tenant (a Role's roleId): the realm's tenant_preset and tenant_owner roles, or tenant roles of this tenant. Authoritative: omitting it or using an empty list leaves the member without roles."
+        },
+        "tenant": {
+          "type": "string",
+          "description": "UUID of the tenant, such as a Tenant's tenantId. Changing it replaces the membership.",
+          "replaceOnChanges": true
+        },
+        "user": {
+          "type": "string",
+          "description": "UUID of a user of the realm. Changing it replaces the membership.",
+          "replaceOnChanges": true
+        }
+      },
+      "requiredInputs": [
+        "realm",
+        "tenant",
+        "user"
       ]
     }
   }

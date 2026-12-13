@@ -116,6 +116,14 @@ export interface RealmSettings {
      */
     sessionTokenTtl?: number;
     /**
+     * Whether users are grouped into tenants, each holding its own roles. Required for Tenant, TenantMember and the tenant role kinds. The master realm never has tenancy.
+     */
+    tenancy?: boolean;
+    /**
+     * Whether a self-registered user gets a personal tenant they own. Only applies with tenancy.
+     */
+    tenantOnRegistration?: boolean;
+    /**
      * Whether the RFC 8693 token exchange grant is served.
      */
     tokenExchange?: boolean;

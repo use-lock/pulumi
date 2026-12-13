@@ -26,6 +26,8 @@ type Config struct {
 	management      *management.Client
 	resources       *management.Client
 	socialProviders *management.Client
+	roles           *management.Client
+	tenants         *management.Client
 }
 
 func (c *Config) Annotate(a infer.Annotator) {
@@ -33,7 +35,7 @@ func (c *Config) Annotate(a infer.Annotator) {
 	a.Describe(&c.AccessToken, "Management API access token; used for the Admin API too unless adminAccessToken is set. Mutually exclusive with client credentials.")
 	a.Describe(&c.AdminAccessToken, "Optional separate token addressed to the Admin API with realms:read and realms:write.")
 	a.Describe(&c.ClientID, "Master realm OAuth client ID. Tokens are obtained lazily for each API and renewed before expiry.")
-	a.Describe(&c.ClientSecret, "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources and social-providers. Each resource type obtains its own scoped token lazily.")
+	a.Describe(&c.ClientSecret, "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles and tenants. Each resource type obtains its own scoped token lazily.")
 	a.Describe(&c.TokenEndpointAuthMethod, "Authentication method for the provider's OAuth client: client_secret_basic (default) or client_secret_post.")
 	a.SetDefault(&c.BaseURL, "", "LOCK_BASE_URL")
 	a.SetDefault(&c.AccessToken, "", "LOCK_ACCESS_TOKEN")
@@ -44,7 +46,7 @@ func (c *Config) Annotate(a infer.Annotator) {
 }
 
 func (c *Config) Configure(_ context.Context) error {
-	c.admin, c.management, c.resources, c.socialProviders = nil, nil, nil, nil
+	c.admin, c.management, c.resources, c.socialProviders, c.roles, c.tenants = nil, nil, nil, nil, nil, nil
 	c.BaseURL = strings.TrimRight(configValue(c.BaseURL, "LOCK_BASE_URL"), "/")
 	c.AccessToken = configValue(c.AccessToken, "LOCK_ACCESS_TOKEN")
 	c.AdminAccessToken = configValue(c.AdminAccessToken, "LOCK_ADMIN_ACCESS_TOKEN")
@@ -92,6 +94,14 @@ func (c *Config) Configure(_ context.Context) error {
 		return err
 	}
 	c.socialProviders, err = c.apiClient(httpClient, c.AccessToken, c.BaseURL+"/api", "social-providers:read social-providers:write")
+	if err != nil {
+		return err
+	}
+	c.roles, err = c.apiClient(httpClient, c.AccessToken, c.BaseURL+"/api", "roles:read roles:write")
+	if err != nil {
+		return err
+	}
+	c.tenants, err = c.apiClient(httpClient, c.AccessToken, c.BaseURL+"/api", "tenants:read tenants:write")
 	return err
 }
 
