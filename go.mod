@@ -8,7 +8,7 @@ require (
 	github.com/oapi-codegen/nullable v1.2.0
 	github.com/pulumi/pulumi-go-provider v1.6.0
 	github.com/pulumi/pulumi/sdk/v3 v3.261.0
-	github.com/use-lock/client-go v0.3.1-0.20261214093111-5787d1ea97f9
+	github.com/use-lock/client-go v0.4.0
 )
 
 require (
