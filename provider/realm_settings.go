@@ -39,6 +39,8 @@ type RealmSettings struct {
 	TokenExchange             *bool     `pulumi:"tokenExchange,optional"`
 	FirstPartyTrusted         *bool     `pulumi:"firstPartyTrusted,optional"`
 	TrustedClients            *[]string `pulumi:"trustedClients,optional"`
+	Tenancy                   *bool     `pulumi:"tenancy,optional"`
+	TenantOnRegistration      *bool     `pulumi:"tenantOnRegistration,optional"`
 }
 
 type realmSettingsWire struct {
@@ -73,6 +75,8 @@ type realmSettingsWire struct {
 	TokenExchange             *bool     `json:"token_exchange,omitempty"`
 	FirstPartyTrusted         *bool     `json:"first_party_trusted,omitempty"`
 	TrustedClients            *[]string `json:"trusted_clients,omitempty"`
+	Tenancy                   *bool     `json:"tenancy,omitempty"`
+	TenantOnRegistration      *bool     `json:"tenant_on_registration,omitempty"`
 }
 
 func (s *RealmSettings) Annotate(a infer.Annotator) {
@@ -107,6 +111,8 @@ func (s *RealmSettings) Annotate(a infer.Annotator) {
 	a.Describe(&s.TokenExchange, "Whether the RFC 8693 token exchange grant is served.")
 	a.Describe(&s.FirstPartyTrusted, "Whether the first-party client skips the consent screen.")
 	a.Describe(&s.TrustedClients, "Client ids that skip the consent screen.")
+	a.Describe(&s.Tenancy, "Whether users are grouped into tenants, each holding its own roles. Required for Tenant, TenantMember and the tenant role kinds. The master realm never has tenancy.")
+	a.Describe(&s.TenantOnRegistration, "Whether a self-registered user gets a personal tenant they own. Only applies with tenancy.")
 }
 
 func settingsFromResponse(body []byte, managed *RealmSettings) (*RealmSettings, error) {

@@ -47,6 +47,10 @@ export class ProtectedResource extends pulumi.CustomResource {
      */
     declare public readonly realm: pulumi.Output<string>;
     /**
+     * UUID of the protected resource, as used in Role resources.
+     */
+    declare public /*out*/ readonly resourceId: pulumi.Output<string | undefined>;
+    /**
      * Authoritative scope definitions keyed by scope value. Omitting scopes or using an empty map removes all scopes, including scopes added outside Pulumi.
      */
     declare public readonly scopes: pulumi.Output<{[key: string]: outputs.ScopeArgs} | undefined>;
@@ -75,10 +79,12 @@ export class ProtectedResource extends pulumi.CustomResource {
             resourceInputs["name"] = args?.name;
             resourceInputs["realm"] = args?.realm;
             resourceInputs["scopes"] = args?.scopes;
+            resourceInputs["resourceId"] = undefined /*out*/;
         } else {
             resourceInputs["identifier"] = undefined /*out*/;
             resourceInputs["name"] = undefined /*out*/;
             resourceInputs["realm"] = undefined /*out*/;
+            resourceInputs["resourceId"] = undefined /*out*/;
             resourceInputs["scopes"] = undefined /*out*/;
         }
         opts = pulumi.mergeOptions(utilities.resourceOptsDefaults(), opts);

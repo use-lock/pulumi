@@ -30,10 +30,25 @@ export type RealmThemeAsset = import("./realmThemeAsset").RealmThemeAsset;
 export const RealmThemeAsset: typeof import("./realmThemeAsset").RealmThemeAsset = null as any;
 utilities.lazyLoad(exports, ["RealmThemeAsset"], () => require("./realmThemeAsset"));
 
+export { RoleArgs } from "./role";
+export type Role = import("./role").Role;
+export const Role: typeof import("./role").Role = null as any;
+utilities.lazyLoad(exports, ["Role"], () => require("./role"));
+
 export { SocialProviderArgs } from "./socialProvider";
 export type SocialProvider = import("./socialProvider").SocialProvider;
 export const SocialProvider: typeof import("./socialProvider").SocialProvider = null as any;
 utilities.lazyLoad(exports, ["SocialProvider"], () => require("./socialProvider"));
+
+export { TenantArgs } from "./tenant";
+export type Tenant = import("./tenant").Tenant;
+export const Tenant: typeof import("./tenant").Tenant = null as any;
+utilities.lazyLoad(exports, ["Tenant"], () => require("./tenant"));
+
+export { TenantMemberArgs } from "./tenantMember";
+export type TenantMember = import("./tenantMember").TenantMember;
+export const TenantMember: typeof import("./tenantMember").TenantMember = null as any;
+utilities.lazyLoad(exports, ["TenantMember"], () => require("./tenantMember"));
 
 
 // Export enums:
@@ -60,8 +75,14 @@ const _module = {
                 return new Realm(name, <any>undefined, { urn })
             case "lock:index:RealmThemeAsset":
                 return new RealmThemeAsset(name, <any>undefined, { urn })
+            case "lock:index:Role":
+                return new Role(name, <any>undefined, { urn })
             case "lock:index:SocialProvider":
                 return new SocialProvider(name, <any>undefined, { urn })
+            case "lock:index:Tenant":
+                return new Tenant(name, <any>undefined, { urn })
+            case "lock:index:TenantMember":
+                return new TenantMember(name, <any>undefined, { urn })
             default:
                 throw new Error(`unknown resource type ${type}`);
         }

@@ -28,6 +28,11 @@ type ProtectedResourceArgs struct {
 
 type ProtectedResourceState struct {
 	ProtectedResourceArgs
+	ResourceID string `pulumi:"resourceId,optional"`
+}
+
+func (r *ProtectedResourceState) Annotate(a infer.Annotator) {
+	a.Describe(&r.ResourceID, "UUID of the protected resource, as used in Role resources.")
 }
 
 func (r *ProtectedResource) Annotate(a infer.Annotator) {
@@ -75,7 +80,7 @@ func (ProtectedResource) Create(ctx context.Context, req infer.CreateRequest[Pro
 
 func (ProtectedResource) Update(ctx context.Context, req infer.UpdateRequest[ProtectedResourceArgs, ProtectedResourceState]) (infer.UpdateResponse[ProtectedResourceState], error) {
 	if req.DryRun {
-		return infer.UpdateResponse[ProtectedResourceState]{Output: ProtectedResourceState{ProtectedResourceArgs: req.Inputs}}, nil
+		return infer.UpdateResponse[ProtectedResourceState]{Output: ProtectedResourceState{ProtectedResourceArgs: req.Inputs, ResourceID: req.State.ResourceID}}, nil
 	}
 	realm, id, err := protectedResourceParts(req.ID)
 	if err != nil {
@@ -150,7 +155,7 @@ func protectedResourceState(data management.ResourceData) ProtectedResourceState
 		}
 		scopes[scope.Value] = args
 	}
-	return ProtectedResourceState{ProtectedResourceArgs: ProtectedResourceArgs{Realm: data.Realm, Identifier: data.Identifier, Name: data.Name, Scopes: scopes}}
+	return ProtectedResourceState{ProtectedResourceArgs: ProtectedResourceArgs{Realm: data.Realm, Identifier: data.Identifier, Name: data.Name, Scopes: scopes}, ResourceID: data.ID}
 }
 
 func protectedResourceParts(id string) (string, string, error) {
