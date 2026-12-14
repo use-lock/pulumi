@@ -47,7 +47,7 @@ export class User extends pulumi.CustomResource {
      */
     declare public readonly realm: pulumi.Output<string>;
     /**
-     * UUIDs of the realm-wide roles the user holds (a Role's roleId of kind `realm`). Authoritative: omitting it or using an empty list takes all realm roles away. Tenant roles are managed with TenantMember.
+     * UUIDs of the realm-wide roles the user holds (a Role's roleId of kind `realm`). Authoritative: omitting it or using an empty list takes all realm roles away. Tenant roles are managed with TenantMember. Assigning them needs the roles:read roles:write scopes besides the users scopes.
      */
     declare public readonly roles: pulumi.Output<string[] | undefined>;
     /**
@@ -117,7 +117,7 @@ export interface UserArgs {
      */
     realm: pulumi.Input<string>;
     /**
-     * UUIDs of the realm-wide roles the user holds (a Role's roleId of kind `realm`). Authoritative: omitting it or using an empty list takes all realm roles away. Tenant roles are managed with TenantMember.
+     * UUIDs of the realm-wide roles the user holds (a Role's roleId of kind `realm`). Authoritative: omitting it or using an empty list takes all realm roles away. Tenant roles are managed with TenantMember. Assigning them needs the roles:read roles:write scopes besides the users scopes.
      */
     roles?: pulumi.Input<pulumi.Input<string>[] | undefined>;
 }

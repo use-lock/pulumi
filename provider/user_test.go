@@ -2,8 +2,13 @@ package provider
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"testing"
+
+	"github.com/blang/semver"
+	"github.com/pulumi/pulumi-go-provider/integration"
 
 	p "github.com/pulumi/pulumi-go-provider"
 	"github.com/pulumi/pulumi/sdk/v3/go/property"
@@ -105,5 +110,66 @@ func TestUserCheckRejectsRoleNames(t *testing.T) {
 	})})
 	if err != nil || len(response.Failures) == 0 {
 		t.Fatalf("expected a check failure for a role name: %+v %v", response.Failures, err)
+	}
+}
+
+// Lock guards PUT .../users/{user}/roles with roles:write, not users:write.
+func TestUserRolesUseTheRolesScopedToken(t *testing.T) {
+	user := map[string]any{"id": userUUID, "realm": "staging", "email": "a@example.com", "name": "A", "mfa": false, "properties": map[string]any{}, "roles": []any{}, "email_verified_at": nil}
+	synced := false
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/oauth/token" {
+			if err := r.ParseForm(); err != nil {
+				t.Error(err)
+			}
+			if _, err := fmt.Fprintf(w, `{"access_token":%q,"token_type":"Bearer","expires_in":300}`, r.PostForm.Get("scope")); err != nil {
+				t.Error(err)
+			}
+			return
+		}
+		want := "Bearer users:read users:write"
+		if r.Method == "PUT" && r.URL.Path == "/api/v1/realms/staging/users/"+userUUID+"/roles" {
+			want = "Bearer roles:read roles:write"
+			synced = true
+		}
+		if got := r.Header.Get("Authorization"); got != want {
+			t.Errorf("%s %s: got token %q, want %q", r.Method, r.URL.Path, got, want)
+			w.WriteHeader(403)
+			return
+		}
+		switch r.Method {
+		case "POST":
+			w.WriteHeader(201)
+		case "PUT":
+			w.WriteHeader(204)
+			return
+		}
+		if err := json.NewEncoder(w).Encode(map[string]any{"data": user}); err != nil {
+			t.Error(err)
+		}
+	}))
+	t.Cleanup(api.Close)
+	provider, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	server, err := integration.NewServer(t.Context(), "lock", semver.MustParse("0.1.0"), integration.WithProvider(provider))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := server.Configure(p.ConfigureRequest{Args: property.NewMap(map[string]property.Value{
+		"baseUrl": property.New(api.URL), "clientId": property.New("id"), "clientSecret": property.New("secret"),
+	})}); err != nil {
+		t.Fatal(err)
+	}
+	inputs := checked(t, server, "User", property.NewMap(map[string]property.Value{
+		"realm": property.New("staging"), "email": property.New("a@example.com"), "name": property.New("A"), "roles": stringList(roleUUID),
+	}))
+	if _, err := server.Create(p.CreateRequest{Urn: urn("User"), Properties: inputs}); err != nil {
+		t.Fatal(err)
+	}
+	if !synced {
+		t.Fatal("roles were not synced")
 	}
 }

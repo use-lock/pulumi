@@ -1227,7 +1227,7 @@
           "items": {
             "type": "string"
           },
-          "description": "UUIDs of the realm-wide roles the user holds (a Role's roleId of kind `realm`). Authoritative: omitting it or using an empty list takes all realm roles away. Tenant roles are managed with TenantMember."
+          "description": "UUIDs of the realm-wide roles the user holds (a Role's roleId of kind `realm`). Authoritative: omitting it or using an empty list takes all realm roles away. Tenant roles are managed with TenantMember. Assigning them needs the roles:read roles:write scopes besides the users scopes."
         },
         "userId": {
           "type": "string",
@@ -1264,7 +1264,7 @@
           "items": {
             "type": "string"
           },
-          "description": "UUIDs of the realm-wide roles the user holds (a Role's roleId of kind `realm`). Authoritative: omitting it or using an empty list takes all realm roles away. Tenant roles are managed with TenantMember."
+          "description": "UUIDs of the realm-wide roles the user holds (a Role's roleId of kind `realm`). Authoritative: omitting it or using an empty list takes all realm roles away. Tenant roles are managed with TenantMember. Assigning them needs the roles:read roles:write scopes besides the users scopes."
         }
       },
       "requiredInputs": [

@@ -225,7 +225,7 @@ The provider obtains separate scoped tokens for each resource type:
 | `SocialProvider` | `{issuer}/api` | `social-providers:read social-providers:write` |
 | `Role` | `{issuer}/api` | `roles:read roles:write` |
 | `Tenant`, `TenantMember` | `{issuer}/api` | `tenants:read tenants:write` |
-| `User` | `{issuer}/api` | `users:read users:write` |
+| `User` | `{issuer}/api` | `users:read users:write`, plus `roles:read roles:write` to assign `roles` |
 
 Grant the scopes for the resource types your program manages. Tokens are requested lazily, so unused resource types do not require grants.
 

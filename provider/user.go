@@ -37,7 +37,7 @@ func (r *UserArgs) Annotate(a infer.Annotator) {
 	a.Describe(&r.Realm, "Realm slug. Changing it replaces the user.")
 	a.Describe(&r.Email, "Email address, unique within the realm. The invitation goes to it.")
 	a.Describe(&r.Name, "Display name of the user.")
-	a.Describe(&r.Roles, "UUIDs of the realm-wide roles the user holds (a Role's roleId of kind `realm`). Authoritative: omitting it or using an empty list takes all realm roles away. Tenant roles are managed with TenantMember.")
+	a.Describe(&r.Roles, "UUIDs of the realm-wide roles the user holds (a Role's roleId of kind `realm`). Authoritative: omitting it or using an empty list takes all realm roles away. Tenant roles are managed with TenantMember. Assigning them needs the roles:read roles:write scopes besides the users scopes.")
 }
 
 func (r *UserState) Annotate(a infer.Annotator) {
@@ -139,9 +139,10 @@ func (User) Delete(ctx context.Context, req infer.DeleteRequest[UserState]) (inf
 }
 
 // syncUserRoles replaces the user's realm roles and reads the user back, so
-// the state holds the roles Lock actually granted.
+// the state holds the roles Lock actually granted. Lock guards the user roles
+// route with the roles scopes, so the roles client assigns them.
 func syncUserRoles(ctx context.Context, args UserArgs, id string) (UserState, error) {
-	client := infer.GetConfig[Config](ctx).users
+	config := infer.GetConfig[Config](ctx)
 	roles := make([]openapi_types.UUID, 0, len(args.Roles))
 	for _, role := range args.Roles {
 		parsed, err := uuid.Parse(role)
@@ -150,10 +151,10 @@ func syncUserRoles(ctx context.Context, args UserArgs, id string) (UserState, er
 		}
 		roles = append(roles, parsed)
 	}
-	if _, err := client.SyncUserRoles(ctx, args.Realm, id, management.SyncUserRolesData{Roles: &roles}); err != nil {
+	if _, err := config.roles.SyncUserRoles(ctx, args.Realm, id, management.SyncUserRolesData{Roles: &roles}); err != nil {
 		return UserState{}, requestError("update user roles", err)
 	}
-	response, err := client.GetUser(ctx, args.Realm, id)
+	response, err := config.users.GetUser(ctx, args.Realm, id)
 	if err != nil {
 		return UserState{}, requestError("read user", err)
 	}
