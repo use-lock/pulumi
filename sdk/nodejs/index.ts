@@ -50,6 +50,11 @@ export type TenantMember = import("./tenantMember").TenantMember;
 export const TenantMember: typeof import("./tenantMember").TenantMember = null as any;
 utilities.lazyLoad(exports, ["TenantMember"], () => require("./tenantMember"));
 
+export { UserArgs } from "./user";
+export type User = import("./user").User;
+export const User: typeof import("./user").User = null as any;
+utilities.lazyLoad(exports, ["User"], () => require("./user"));
+
 
 // Export enums:
 export * from "./types/enums";
@@ -83,6 +88,8 @@ const _module = {
                 return new Tenant(name, <any>undefined, { urn })
             case "lock:index:TenantMember":
                 return new TenantMember(name, <any>undefined, { urn })
+            case "lock:index:User":
+                return new User(name, <any>undefined, { urn })
             default:
                 throw new Error(`unknown resource type ${type}`);
         }

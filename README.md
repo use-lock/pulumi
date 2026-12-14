@@ -1,6 +1,6 @@
 # Lock Pulumi Provider
 
-Manage [Lock](https://github.com/use-lock/lock) realms, OAuth clients, protected resources, social login providers, roles, and tenants with Pulumi.
+Manage [Lock](https://github.com/use-lock/lock) realms, OAuth clients, protected resources, social login providers, roles, users, and tenants with Pulumi.
 
 ## Installation
 
@@ -185,6 +185,19 @@ new lock.TenantMember("acme-ada", {
 }, { provider });
 ```
 
+Users are created without a password. Lock invites them by email to choose their own, so no credential ends up in the Pulumi state. `roles` lists the realm-wide roles they hold, by `roleId`:
+
+```typescript
+const admin = new lock.Role("admin", { realm: realm.slug, name: "admin" }, { provider });
+
+new lock.User("ada", {
+    realm: realm.slug,
+    email: "ada@example.com",
+    name: "Ada",
+    roles: [admin.roleId],
+}, { provider });
+```
+
 A `TenantMember`'s `roles` take the realm's `tenant_preset` and `tenant_owner` roles or `tenant` roles of the same tenant, and replace the member's roles in that tenant. Creating one adopts an existing membership, such as the one a `Tenant`'s `owner` receives. `owner` is only used when the tenant is created. Deleting a `Tenant` removes its memberships and tenant roles. Roles Lock reconciles itself are reported as `protected` and cannot be changed through the API.
 
 ## Authentication
@@ -212,6 +225,7 @@ The provider obtains separate scoped tokens for each resource type:
 | `SocialProvider` | `{issuer}/api` | `social-providers:read social-providers:write` |
 | `Role` | `{issuer}/api` | `roles:read roles:write` |
 | `Tenant`, `TenantMember` | `{issuer}/api` | `tenants:read tenants:write` |
+| `User` | `{issuer}/api` | `users:read users:write` |
 
 Grant the scopes for the resource types your program manages. Tokens are requested lazily, so unused resource types do not require grants.
 
@@ -227,6 +241,7 @@ Grant the scopes for the resource types your program manages. Tokens are request
 | `lock:index:Role` | `realm-slug/role-uuid` |
 | `lock:index:Tenant` | `realm-slug/tenant-uuid` |
 | `lock:index:TenantMember` | `realm-slug/tenant-uuid/user-uuid` |
+| `lock:index:User` | `realm-slug/user-uuid` |
 
 To adopt an existing resource with an explicit provider, pass its ID through the `import` resource option:
 

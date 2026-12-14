@@ -36,7 +36,7 @@ export class Provider extends pulumi.ProviderResource {
      */
     declare public readonly clientId: pulumi.Output<string>;
     /**
-     * OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles and tenants. Each resource type obtains its own scoped token lazily.
+     * OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles, tenants and users. Each resource type obtains its own scoped token lazily.
      */
     declare public readonly clientSecret: pulumi.Output<string>;
     /**
@@ -90,7 +90,7 @@ export interface ProviderArgs {
      */
     clientId?: pulumi.Input<string | undefined>;
     /**
-     * OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles and tenants. Each resource type obtains its own scoped token lazily.
+     * OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles, tenants and users. Each resource type obtains its own scoped token lazily.
      */
     clientSecret?: pulumi.Input<string | undefined>;
     /**

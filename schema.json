@@ -2,7 +2,7 @@
   "name": "lock",
   "displayName": "Lock",
   "version": "0.4.0",
-  "description": "Manage Lock realms, realm policies and themes, OAuth clients, protected APIs with scopes, social login providers, roles, and tenants with their members.",
+  "description": "Manage Lock realms, realm policies and themes, OAuth clients, protected APIs with scopes, social login providers, roles, users, and tenants with their members.",
   "license": "MIT",
   "repository": "https://github.com/use-lock/pulumi",
   "pluginDownloadURL": "https://github.com/use-lock/pulumi/releases/download/v$%7BVERSION%7D",
@@ -72,7 +72,7 @@
       },
       "clientSecret": {
         "type": "string",
-        "description": "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles and tenants. Each resource type obtains its own scoped token lazily.",
+        "description": "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles, tenants and users. Each resource type obtains its own scoped token lazily.",
         "default": "",
         "defaultInfo": {
           "environment": [
@@ -472,7 +472,7 @@
       },
       "clientSecret": {
         "type": "string",
-        "description": "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles and tenants. Each resource type obtains its own scoped token lazily.",
+        "description": "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles, tenants and users. Each resource type obtains its own scoped token lazily.",
         "default": "",
         "defaultInfo": {
           "environment": [
@@ -545,7 +545,7 @@
       },
       "clientSecret": {
         "type": "string",
-        "description": "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles and tenants. Each resource type obtains its own scoped token lazily.",
+        "description": "OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles, tenants and users. Each resource type obtains its own scoped token lazily.",
         "default": "",
         "defaultInfo": {
           "environment": [
@@ -1204,6 +1204,73 @@
         "realm",
         "tenant",
         "user"
+      ]
+    },
+    "lock:index:User": {
+      "description": "A user of a realm and the realm-wide roles they hold. The user is created without a password: Lock invites them by email to choose their own, so no credential is kept in the Pulumi state. Import using realm-slug/user-uuid.",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Email address, unique within the realm. The invitation goes to it."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the user."
+        },
+        "realm": {
+          "type": "string",
+          "description": "Realm slug. Changing it replaces the user.",
+          "replaceOnChanges": true
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "UUIDs of the realm-wide roles the user holds (a Role's roleId of kind `realm`). Authoritative: omitting it or using an empty list takes all realm roles away. Tenant roles are managed with TenantMember."
+        },
+        "userId": {
+          "type": "string",
+          "description": "UUID of the user, as used in TenantMember and Tenant owner."
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Whether the user has verified their email address, which they do by accepting the invitation."
+        }
+      },
+      "required": [
+        "realm",
+        "email",
+        "name",
+        "userId",
+        "verified"
+      ],
+      "inputProperties": {
+        "email": {
+          "type": "string",
+          "description": "Email address, unique within the realm. The invitation goes to it."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the user."
+        },
+        "realm": {
+          "type": "string",
+          "description": "Realm slug. Changing it replaces the user.",
+          "replaceOnChanges": true
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "UUIDs of the realm-wide roles the user holds (a Role's roleId of kind `realm`). Authoritative: omitting it or using an empty list takes all realm roles away. Tenant roles are managed with TenantMember."
+        }
+      },
+      "requiredInputs": [
+        "realm",
+        "email",
+        "name"
       ]
     }
   }

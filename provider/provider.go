@@ -12,9 +12,9 @@ func New() (p.Provider, error) {
 	provider, err := infer.NewProviderBuilder().
 		WithConfig(infer.Config(&Config{})).
 		WithModuleMap(map[tokens.ModuleName]tokens.ModuleName{"provider": "index"}).
-		WithResources(infer.Resource(Realm{}), infer.Resource(RealmThemeAsset{}), infer.Resource(Client{}), infer.Resource(ProtectedResource{}), infer.Resource(SocialProvider{}), infer.Resource(Role{}), infer.Resource(Tenant{}), infer.Resource(TenantMember{})).
+		WithResources(infer.Resource(Realm{}), infer.Resource(RealmThemeAsset{}), infer.Resource(Client{}), infer.Resource(ProtectedResource{}), infer.Resource(SocialProvider{}), infer.Resource(Role{}), infer.Resource(Tenant{}), infer.Resource(TenantMember{}), infer.Resource(User{})).
 		WithDisplayName("Lock").
-		WithDescription("Manage Lock realms, realm policies and themes, OAuth clients, protected APIs with scopes, social login providers, roles, and tenants with their members.").
+		WithDescription("Manage Lock realms, realm policies and themes, OAuth clients, protected APIs with scopes, social login providers, roles, users, and tenants with their members.").
 		WithPublisher("use-lock").
 		WithLicense("MIT").
 		WithRepository("https://github.com/use-lock/pulumi").

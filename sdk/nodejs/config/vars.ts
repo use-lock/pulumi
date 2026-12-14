@@ -52,7 +52,7 @@ Object.defineProperty(exports, "clientId", {
 });
 
 /**
- * OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles and tenants. Each resource type obtains its own scoped token lazily.
+ * OAuth client secret. Grant read/write scopes for the resource types being managed: realms, clients, resources, social-providers, roles, tenants and users. Each resource type obtains its own scoped token lazily.
  */
 export declare const clientSecret: string;
 Object.defineProperty(exports, "clientSecret", {
