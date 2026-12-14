@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/use-lock/pulumi/compare/v0.4.0...v0.5.0) (2026-12-14)
+
+
+### Features
+
+* manage realm users and their realm roles ([#15](https://github.com/use-lock/pulumi/issues/15)) ([c555d94](https://github.com/use-lock/pulumi/commit/c555d9407758c958dd4e91e82f1b239429ce891d))
+
 ## [0.4.0](https://github.com/use-lock/pulumi/compare/v0.3.0...v0.4.0) (2026-12-14)
 
 
