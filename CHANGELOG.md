@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/use-lock/pulumi/compare/v0.3.0...v0.4.0) (2026-12-14)
+
+
+### Features
+
+* support Lock 0.5 roles, tenants and tenant members ([#12](https://github.com/use-lock/pulumi/issues/12)) ([6a02e1c](https://github.com/use-lock/pulumi/commit/6a02e1c2fb5301f475326c05fba6d92b649a7057))
+
+
+### Bug Fixes
+
+* **deps:** use client-go v0.4.0 ([#14](https://github.com/use-lock/pulumi/issues/14)) ([5881d2a](https://github.com/use-lock/pulumi/commit/5881d2a09ada8259b44083f13b977aa4368c1f3c))
+
 ## [0.3.0](https://github.com/use-lock/pulumi/compare/v0.2.0...v0.3.0) (2026-11-03)
 
 
